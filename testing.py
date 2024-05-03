@@ -74,27 +74,29 @@ def runge_kutta_step(sun, dt, suns):
     # Calculate forces at the initial position
     initial_force = calculate_total_force(sun, suns)
 
+
+    update_rate = dt/1000
     # Update velocity using Runge-Kutta method
     k1x, k1y = initial_force[0] / sun.mass, initial_force[1] / sun.mass
-    sun.vx = vx_backup + k1x * dt / 2
-    sun.vy = vy_backup + k1y * dt / 2
-    sun.x = x_backup + sun.vx * dt / 2
-    sun.y = y_backup + sun.vy * dt / 2
+    sun.vx = vx_backup + k1x * update_rate
+    sun.vy = vy_backup + k1y * update_rate
+    sun.x = x_backup + sun.vx * update_rate
+    sun.y = y_backup + sun.vy * update_rate
  
     # Calculate forces at the updated position
     second = calculate_total_force(sun, suns)
     k2x, k2y = second[0] / sun.mass, second[1] / sun.mass
-    sun.vx = vx_backup + k2x * dt / 2
-    sun.vy = vy_backup + k2y * dt / 2
-    sun.x = x_backup + sun.vx * dt / 2
-    sun.y = y_backup + sun.vy * dt / 2
-    #
+    sun.vx = vx_backup + k2x * update_rate
+    sun.vy = vy_backup + k2y * update_rate
+    sun.x = x_backup + sun.vx * update_rate
+    sun.y = y_backup + sun.vy * update_rate
+    
     third = calculate_total_force(sun, suns)
     k3x, k3y = third[0] / sun.mass, third[1] / sun.mass
-    sun.vx = vx_backup + k3x * dt / 2
-    sun.vy = vy_backup + k3y * dt / 2
-    sun.x = x_backup + sun.vx * dt / 2
-    sun.y = y_backup + sun.vy * dt / 2
+    sun.vx = vx_backup + k3x * update_rate
+    sun.vy = vy_backup + k3y * update_rate
+    sun.x = x_backup + sun.vx * update_rate
+    sun.y = y_backup + sun.vy * update_rate
 
     last = calculate_total_force(sun, suns)
     k4x, k4y = last[0] / sun.mass, last[1] / sun.mass
@@ -161,12 +163,12 @@ ax.set_title("Runge-Kutta Method")
 plt.show()
 
 
-# Configure the animation for Euler's method
-fig, ax = plt.subplots()
-ani_euler = FuncAnimation(fig, animate, frames=range(100), fargs=(suns, ax, 'euler'), interval=50)
-ax.set_title("Euler's Method")
+# # Configure the animation for Euler's method
+# fig, ax = plt.subplots()
+# ani_euler = FuncAnimation(fig, animate, frames=range(100), fargs=(suns, ax, 'euler'), interval=50)
+# ax.set_title("Euler's Method")
 
-plt.show()
+# plt.show()
 
 # # Create a single figure with two subplots
 # fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 5))
