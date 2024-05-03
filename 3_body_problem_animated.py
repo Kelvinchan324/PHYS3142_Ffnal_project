@@ -1,57 +1,39 @@
+# This code aims to solve the three-body problem using the fourth-order Runge-Kutta method.
+
 import numpy as np
 import matplotlib.pyplot as plt
+import math
 
-# Constants
-G = 1.0  # Gravitational constant
-M_sun = 1.0  # Mass of each Sun
+# Define the constants
+G = 6.67430e-11  # m^3 kg^(-1) s^(-2)
+M_sun = 1.989e30  # kg
 
-# Initial conditions for the first solution
-x1 = -1.0
-x2 = 1.0
-x3 = 0.0
-y1 = y2 = y3 = 0.0
-v1 = 0.5  # Initial speed for Suns 1 and 2
-v2 = 0.3  # Initial speed for Suns 1 and 2
-v_x1 = v_x2 = v1
-v_y1 = v_y2 = v2
-v_x3 = -2.0 * v1 / M_sun
-v_y3 = -2.0 * v2 / M_sun
+R = 1*10^13  # distane of suns (m)
+v_R = math.sqrt(5/4*(G*M_sun/R)) # velocity of suns (m/s)
 
-# Initial conditions for the second solution
-x1_2 = -0.5
-x2_2 = 0.5
-x3_2 = 0.0
-y1_2 = y2_2 = y3_2 = 0.0
-v_x1_2 = v_x2_2 = v1
-v_y1_2 = v_y2_2 = v2
-v_x3_2 = -2.0 * v1 / M_sun
-v_y3_2 = -2.0 * v2 / M_sun
+# First orbits initial conditions--------------------------------#
+# Define the initial conditions
+# x positions of the Suns
+x1 = R # x position of the first Sun (m)
+x2 = -R # x position of the second Sun (m)
+x3 = 0.0 # x position of the third Sun (m)
+# y positions of the Suns
+y1 = y2 = y3 = 0.0 # y positions of the Suns (m)
 
-# Initial conditions for the third solution
-# Define the variables and assign the values
-x1_3 = -0.5
-x2_3 = 0.5
-x3_3 = 0.0
-y1_3 = y2_3 = y3_3 = 0.0
-v_x1_3 = v_x2_3 = v1
-v_y1_3 = v_y2_3 = v2
-v_x3_3 = -4.0 * v1 / M_sun
-v_y3_3 = -4.0 * v2 / M_sun
+# y velocities of the Suns
+v_x1 = v_x2 = v_x3 = 0.0 # x velocities of the Suns (m/s)
+# y velocities of the Suns
+v_y1 = v_R # x velocity of the first Sun (m/s)
+v_y2 = -v_R # x velocity of the second Sun (m/s)
+v_y3 = 0.0 # x velocity of the third Sun (m/s)
 
-# Initial conditions for the fourth solution
-# Define the variables and assign the values
-x1_4 = -0.5
-x2_4 = 0.5
-x3_4 = 0.0
-y1_4 = y2_4 = y3_4 = 1.0
-v_x1_4 = v_x2_4 = v1
-v_y1_4 = v_y2_4 = v2
-v_x3_4 = -3.0 * v1 / M_sun
-v_y3_4 = -3.0 * v2 / M_sun
+# Second orbits initial conditions--------------------------------#
+# Third orbits initial conditions--------------------------------#
+# Fourth orbits initial conditions--------------------------------#
 
 # Time parameters
 t_start = 0.0
-t_end = 10.0
+t_end = 100.0
 delta_t = 0.01
 num_steps = int((t_end - t_start) / delta_t)
 
@@ -64,41 +46,14 @@ y1_values = np.zeros(num_steps)
 y2_values = np.zeros(num_steps)
 y3_values = np.zeros(num_steps)
 
-# Arrays to store results for the second solution
-t_values_2 = np.zeros(num_steps)
-x1_values_2 = np.zeros(num_steps)
-x2_values_2 = np.zeros(num_steps)
-x3_values_2 = np.zeros(num_steps)
-y1_values_2 = np.zeros(num_steps)
-y2_values_2 = np.zeros(num_steps)
-y3_values_2 = np.zeros(num_steps)
-
-# Arrays to store results for the third solutions
-# Define the arrays for the third solutions
-t_values_3 = np.zeros(num_steps)
-x1_values_3 = np.zeros(num_steps)
-x2_values_3 = np.zeros(num_steps)
-x3_values_3 = np.zeros(num_steps)
-y1_values_3 = np.zeros(num_steps)
-y2_values_3 = np.zeros(num_steps)
-y3_values_3 = np.zeros(num_steps)
-
-# Arrays to store results for the fourth solutions
-# Define the arrays for the fourth solutions
-t_values_4 = np.zeros(num_steps)
-x1_values_4 = np.zeros(num_steps)
-x2_values_4 = np.zeros(num_steps)
-x3_values_4 = np.zeros(num_steps)
-y1_values_4 = np.zeros(num_steps)
-y2_values_4 = np.zeros(num_steps)
-y3_values_4 = np.zeros(num_steps)
-
-# Fourth-order Runge-Kutta method
+# Solving the three-body problem using the fourth-order Runge-Kutta method
 def runge_kutta_4(x1, x2, x3, y1, y2, y3, v_x1, v_x2, v_x3, v_y1, v_y2, v_y3):
+    # Find the distances between the Suns
     r12 = np.sqrt((x1 - x2)**2 + (y1 - y2)**2)
     r13 = np.sqrt((x1 - x3)**2 + (y1 - y3)**2)
     r23 = np.sqrt((x2 - x3)**2 + (y2 - y3)**2)
     
+    # Find the forces between the Suns
     F12_x = G * M_sun * (x2 - x1) / r12**3
     F12_y = G * M_sun * (y2 - y1) / r12**3
     F13_x = G * M_sun * (x3 - x1) / r13**3
@@ -135,74 +90,38 @@ for i in range(num_steps):
     y2_values[i] = y2
     y3_values[i] = y3
     
+    # # Apply Runge-Kutta method for the first solution
+    # x1, x2, x3, y1, y2, y3, v_x1, v_x2, v_x3, v_y1, v_y2, v_y3 = runge_kutta_4(x1, x2, x3, y1, y2, y3, v_x1, v_x2, v_x3, v_y1, v_y2, v_y3)
+    
     # Apply Runge-Kutta method for the first solution
-    x1, x2, x3, y1, y2, y3, v_x1, v_x2, v_x3, v_y1, v_y2, v_y3 = runge_kutta_4(x1, x2, x3, y1, y2, y3, v_x1, v_x2, v_x3, v_y1, v_y2, v_y3)
-
-# Perform numerical integration using Runge-Kutta method for the second solution
-for i in range(num_steps):
-    t = t_start + i * delta_t
-    t_values_2[i] = t
-    x1_values_2[i] = x1_2
-    x2_values_2[i] = x2_2
-    x3_values_2[i] = x3_2
-    y1_values_2[i] = y1_2
-    y2_values_2[i] = y2_2
-    y3_values_2[i] = y3_2
+    k1 = runge_kutta_4(x1, x2, x3, y1, y2, y3, v_x1, v_x2, v_x3, v_y1, v_y2, v_y3)
+    k2 = runge_kutta_4(x1 + 0.5 * delta_t * k1[0], x2 + 0.5 * delta_t * k1[1], x3 + 0.5 * delta_t * k1[2], y1 + 0.5 * delta_t * k1[3], y2 + 0.5 * delta_t * k1[4], y3 + 0.5 * delta_t * k1[5], v_x1 + 0.5 * delta_t * k1[6], v_x2 + 0.5 * delta_t * k1[7], v_x3 + 0.5 * delta_t * k1[8], v_y1 + 0.5 * delta_t * k1[9], v_y2 + 0.5 * delta_t * k1[10], v_y3 + 0.5 * delta_t * k1[11])
+    k3 = runge_kutta_4(x1 + 0.5 * delta_t * k2[0], x2 + 0.5 * delta_t * k2[1], x3 + 0.5 * delta_t * k2[2], y1 + 0.5 * delta_t * k2[3], y2 + 0.5 * delta_t * k2[4], y3 + 0.5 * delta_t * k2[5], v_x1 + 0.5 * delta_t * k2[6], v_x2 + 0.5 * delta_t * k2[7], v_x3 + 0.5 * delta_t * k2[8], v_y1 + 0.5 * delta_t * k2[9], v_y2 + 0.5 * delta_t * k2[10], v_y3 + 0.5 * delta_t * k2[11])
+    k4 = runge_kutta_4(x1 + delta_t * k3[0], x2 + delta_t * k3[1], x3 + delta_t * k3[2], y1 + delta_t * k3[3], y2 + delta_t * k3[4], y3 + delta_t * k3[5], v_x1 + delta_t * k3[6], v_x2 + delta_t * k3[7], v_x3 + delta_t * k3[8], v_y1 + delta_t * k3[9], v_y2 + delta_t * k3[10], v_y3 + delta_t * k3[11])
     
-    # Apply Runge-Kutta method for the second solution
-    x1_2, x2_2, x3_2, y1_2, y2_2, y3_2, v_x1_2, v_x2_2, v_x3_2, v_y1_2, v_y2_2, v_y3_2 = runge_kutta_4(x1_2, x2_2, x3_2, y1_2, y2_2, y3_2, v_x1_2, v_x2_2, v_x3_2, v_y1_2, v_y2_2, v_y3_2)
+    x1 += (delta_t / 6.0) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0])
+    x2 += (delta_t / 6.0) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1])
+    x3 += (delta_t / 6.0) * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2])
+    y1 += (delta_t / 6.0) * (k1[3] + 2 * k2[3] + 2 * k3[3] + k4[3])
+    y2 += (delta_t / 6.0) * (k1[4] + 2 * k2[4] + 2 * k3[4] + k4[4])
+    y3 += (delta_t / 6.0) * (k1[5] + 2 * k2[5] + 2 * k3[5] + k4[5])
+    v_x1 += (delta_t / 6.0) * (k1[6] + 2 * k2[6] + 2 * k3[6] + k4[6])
+    v_x2 += (delta_t / 6.0) * (k1[7] + 2 * k2[7] + 2 * k3[7] + k4[7])
+    v_x3 += (delta_t / 6.0) * (k1[8] + 2 * k2[8] + 2 * k3[8] + k4[8])
+    v_y1 += (delta_t / 6.0) * (k1[9] + 2 * k2[9] + 2 * k3[9] + k4[9])
+    v_y2 += (delta_t / 6.0) * (k1[10] + 2 * k2[10] + 2 * k3[10] + k4[10])
+    v_y3 += (delta_t / 6.0) * (k1[11] + 2 * k2[11] + 2 * k3[11] + k4[11])
     
-for i in range(num_steps):
-    t = t_start + i * delta_t
-    t_values_3[i] = t
-    x1_values_3[i] = x1_3
-    x2_values_3[i] = x2_3
-    x3_values_3[i] = x3_3
-    y1_values_3[i] = y1_3
-    y2_values_3[i] = y2_3
-    y3_values_3[i] = y3_3
     
-    # Apply Runge-Kutta method for the second solution
-    x1_3, x2_3, x3_3, y1_3, y2_3, y3_3, v_x1_3, v_x2_3, v_x3_3, v_y1_3, v_y2_3, v_y3_3 = runge_kutta_4(x1_3, x2_3, x3_3, y1_3, y2_3, y3_3, v_x1_3, v_x2_3, v_x3_3, v_y1_3, v_y2_3, v_y3_3)
+# Plot the orbits of the Suns
+plt.figure(figsize=(8, 8))
+plt.plot(x1_values, y1_values, label='Sun 1')
+plt.plot(x2_values, y2_values, label='Sun 2')
+plt.plot(x3_values, y3_values, label='Sun 3')
 
-for i in range(num_steps):
-    t = t_start + i * delta_t
-    t_values_4[i] = t
-    x1_values_4[i] = x1_4
-    x2_values_4[i] = x2_4
-    x3_values_4[i] = x3_4
-    y1_values_4[i] = y1_4
-    y2_values_4[i] = y2_4
-    y3_values_4[i] = y3_4
-    
-    # Apply Runge-Kutta method for the second solution
-    x1_4, x2_4, x3_4, y1_4, y2_4, y3_4, v_x1_4, v_x2_4, v_x3_4, v_y1_4, v_y2_4, v_y3_4 = runge_kutta_4(x1_4, x2_4, x3_4, y1_4, y2_4, y3_4, v_x1_4, v_x2_4, v_x3_4, v_y1_4, v_y2_4, v_y3_4)
+plt.title('Orbits of three Suns')
+plt.xlabel('x (m)')
+plt.ylabel('y (m)')
 
-# Perform numerical integration using Runge-Kutta method for the third and fourth solutions
-# Add similar loops for the third and fourth solutions, following the same pattern as above
-
-# Plotting the orbits of all four solutions
-# plt.plot(x1_values, y1_values, label='Sun 1 (Sol 1)')
-# plt.plot(x2_values, y2_values, label='Sun 2 (Sol 1)')
-# plt.plot(x3_values, y3_values, label='Sun 3 (Sol 1)')
-
-
-# plt.plot(x1_values_2, y1_values_2, label='Sun 1 (Sol 2)')
-# plt.plot(x2_values_2, y2_values_2, label='Sun 2 (Sol 2)')
-# plt.plot(x3_values_2, y3_values_2, label='Sun 3 (Sol 2)')
-
-# Add additional plots for the third and fourth solutions
-# plt.plot(x1_values_3, y1_values_2, label='Sun 1 (Sol 3)')
-# plt.plot(x2_values_2, y2_values_2, label='Sun 2 (Sol 3)')
-# plt.plot(x3_values_2, y3_values_2, label='Sun 3 (Sol 3)')
-
-plt.plot(x1_values_2, y1_values_2, label='Sun 1 (Sol 4)')
-plt.plot(x2_values_2, y2_values_2, label='Sun 2 (Sol 4)')
-plt.plot(x3_values_2, y3_values_2, label='Sun 3 (Sol 4)')
-
-plt.xlabel('x')
-plt.ylabel('y')
-plt.title('Orbit of Three-Body System (Multiple Solutions)')
 plt.legend()
-plt.grid(True)
 plt.show()
