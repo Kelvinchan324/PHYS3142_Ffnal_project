@@ -1,127 +1,218 @@
-# This code aims to solve the three-body problem using the fourth-order Runge-Kutta method.
-
-import numpy as np
-import matplotlib.pyplot as plt
 import math
+import matplotlib.pyplot as plt
+from matplotlib.animation import FuncAnimation
 
-# Define the constants
-G = 6.67430e-11  # m^3 kg^(-1) s^(-2)
+# Define the constants used in the 3 body problem
+G = 1  # m^3 kg^(-1) s^(-2)
 M_sun = 1.989e30  # kg
+R = 1e13  # distance of suns (m)
+v_R = math.sqrt(5/4*(G*M_sun/R))  # velocity of suns (m/s)
+dt = 100   
 
-R = 1*10^13  # distane of suns (m)
-v_R = math.sqrt(5/4*(G*M_sun/R)) # velocity of suns (m/s)
 
-# First orbits initial conditions--------------------------------#
-# Define the initial conditions
-# x positions of the Suns
-x1 = R # x position of the first Sun (m)
-x2 = -R # x position of the second Sun (m)
-x3 = 0.0 # x position of the third Sun (m)
-# y positions of the Suns
-y1 = y2 = y3 = 0.0 # y positions of the Suns (m)
+#Define a class for the Suns in the 3 body problem, we can just use the sun to create objects laater on
+class Sun:
+    def __init__(self, x, y, radius, color, mass, vx=0, vy=0):
+        self.x = x # x position of the Sun (m)
+        self.y = y  # y position of the Sun (m)
+        self.radius = radius # radius of the Sun (m)
+        self.color = color # color of the Sun in the plot
+        self.mass = mass # mass of the Sun (kg)
+        self.vx = vx # x velocity of the Sun (m/s)
+        self.vy = vy # y velocity of the Sun (m/s)
+        
+        # Separate orbits for Euler and Runge-Kutta methods
+        self.orbit_euler = [(x, y)]   # Array to store the positions of the Sun for Euler's method
+        self.orbit_rk = [(x, y)]  # Array to store the positions of the Sun for Runge-Kutta method
 
-# y velocities of the Suns
-v_x1 = v_x2 = v_x3 = 0.0 # x velocities of the Suns (m/s)
-# y velocities of the Suns
-v_y1 = v_R # x velocity of the first Sun (m/s)
-v_y2 = -v_R # x velocity of the second Sun (m/s)
-v_y3 = 0.0 # x velocity of the third Sun (m/s)
+# Define a function to update the position of the sun according to its velocity
+def update_position(sun, dt):
+    sun.x += sun.vx * dt
+    sun.y += sun.vy * dt
 
-# Second orbits initial conditions--------------------------------#
-# Third orbits initial conditions--------------------------------#
-# Fourth orbits initial conditions--------------------------------#
+# Define a function to update the velocity of the sun according to the force acting on it
+def update_velocity(sun, force, dt):
+    ax = force[0] / sun.mass
+    ay = force[1] / sun.mass
+    sun.vx += ax * dt
+    sun.vy += ay * dt
 
-# Time parameters
-t_start = 0.0
-t_end = 100.0
-delta_t = 0.01
-num_steps = int((t_end - t_start) / delta_t)
+# Define a function to calculate the gravitational force between two suns using Newton's law of gravitation
+def gravitational_force(sun1, sun2):
+    dx = sun2.x - sun1.x
+    dy = sun2.y - sun1.y
+    distance_squared = dx**2 + dy**2
+    distance = math.sqrt(distance_squared)
+    force_magnitude = G * sun1.mass * sun2.mass / distance_squared
+    force_x = force_magnitude * dx / distance
+    force_y = force_magnitude * dy / distance
+    print(force_x, force_y, distance_squared, force_magnitude, sun1.color, sun2.color)
+    return (force_x, force_y)
 
-# Arrays to store results for the first solution
-t_values = np.zeros(num_steps)
-x1_values = np.zeros(num_steps)
-x2_values = np.zeros(num_steps)
-x3_values = np.zeros(num_steps)
-y1_values = np.zeros(num_steps)
-y2_values = np.zeros(num_steps)
-y3_values = np.zeros(num_steps)
+# Define a function to update the position of the sun using Euler's method
+def euler_step(sun, dt, suns):
+    for sun in suns:
+        net_force = [0, 0]
+        for other_sun in suns:
+            if sun != other_sun:
+                force = gravitational_force(sun, other_sun)
+                net_force[0] += force[0]
+                net_force[1] += force[1]
 
-# Solving the three-body problem using the fourth-order Runge-Kutta method
-def runge_kutta_4(x1, x2, x3, y1, y2, y3, v_x1, v_x2, v_x3, v_y1, v_y2, v_y3):
-    # Find the distances between the Suns
-    r12 = np.sqrt((x1 - x2)**2 + (y1 - y2)**2)
-    r13 = np.sqrt((x1 - x3)**2 + (y1 - y3)**2)
-    r23 = np.sqrt((x2 - x3)**2 + (y2 - y3)**2)
+
+        update_velocity(sun, net_force, dt)
+    for sun in suns:
+        update_position(sun, dt)
+        sun.orbit_euler.append((sun.x, sun.y))
     
-    # Find the forces between the Suns
-    F12_x = G * M_sun * (x2 - x1) / r12**3
-    F12_y = G * M_sun * (y2 - y1) / r12**3
-    F13_x = G * M_sun * (x3 - x1) / r13**3
-    F13_y = G * M_sun * (y3 - y1) / r13**3
-    F23_x = G * M_sun * (x3 - x2) / r23**3
-    F23_y = G * M_sun * (y3 - y2) / r23**3
-    
-    # Update positions
-    x1_new = x1 + delta_t * v_x1
-    x2_new = x2 + delta_t * v_x2
-    x3_new = x3 + delta_t * v_x3
-    y1_new = y1 + delta_t * v_y1
-    y2_new = y2 + delta_t * v_y2
-    y3_new = y3 + delta_t * v_y3
+# Define a function to update the position of the sun using the Runge-Kutta method
+def runge_kutta_step(sun, dt, suns):
+    # Backup the original velocities and positions
+    vx_backup, vy_backup = sun.vx, sun.vy
+    x_backup, y_backup = sun.x, sun.y
 
-    # Update velocities
-    v_x1_new = v_x1 + (delta_t / M_sun) * (F12_x + F13_x)
-    v_x2_new = v_x2 + (delta_t / M_sun) * (-F12_x + F23_x)
-    v_x3_new = v_x3 + (delta_t / M_sun) * (-F13_x - F23_x)
-    v_y1_new = v_y1 + (delta_t / M_sun) * (F12_y + F13_y)
-    v_y2_new = v_y2 + (delta_t / M_sun) * (-F12_y + F23_y)
-    v_y3_new = v_y3 + (delta_t / M_sun) * (-F13_y - F23_y)
+    # Calculate forces at the initial position
+    initial_force = calculate_total_force(sun, suns)
 
-    return x1_new, x2_new, x3_new, y1_new, y2_new, y3_new, v_x1_new, v_x2_new, v_x3_new, v_y1_new, v_y2_new, v_y3_new
 
-# Perform numerical integration using Runge-Kutta method for the first solution
-for i in range(num_steps):
-    t = t_start + i * delta_t
-    t_values[i] = t
-    x1_values[i] = x1
-    x2_values[i] = x2
-    x3_values[i] = x3
-    y1_values[i] = y1
-    y2_values[i] = y2
-    y3_values[i] = y3
+    update_rate = dt/300
+    # Update velocity using Runge-Kutta method
+    k1x, k1y = initial_force[0] / sun.mass, initial_force[1] / sun.mass
+    sun.vx = vx_backup + k1x * update_rate
+    sun.vy = vy_backup + k1y * update_rate
+    sun.x = x_backup + sun.vx * update_rate
+    sun.y = y_backup + sun.vy * update_rate
+ 
+    # Calculate forces at the updated position
+    second = calculate_total_force(sun, suns)
+    k2x, k2y = second[0] / sun.mass, second[1] / sun.mass
+    sun.vx = vx_backup + k2x * update_rate
+    sun.vy = vy_backup + k2y * update_rate
+    sun.x = x_backup + sun.vx * update_rate
+    sun.y = y_backup + sun.vy * update_rate
     
-    # # Apply Runge-Kutta method for the first solution
-    # x1, x2, x3, y1, y2, y3, v_x1, v_x2, v_x3, v_y1, v_y2, v_y3 = runge_kutta_4(x1, x2, x3, y1, y2, y3, v_x1, v_x2, v_x3, v_y1, v_y2, v_y3)
-    
-    # Apply Runge-Kutta method for the first solution
-    k1 = runge_kutta_4(x1, x2, x3, y1, y2, y3, v_x1, v_x2, v_x3, v_y1, v_y2, v_y3)
-    k2 = runge_kutta_4(x1 + 0.5 * delta_t * k1[0], x2 + 0.5 * delta_t * k1[1], x3 + 0.5 * delta_t * k1[2], y1 + 0.5 * delta_t * k1[3], y2 + 0.5 * delta_t * k1[4], y3 + 0.5 * delta_t * k1[5], v_x1 + 0.5 * delta_t * k1[6], v_x2 + 0.5 * delta_t * k1[7], v_x3 + 0.5 * delta_t * k1[8], v_y1 + 0.5 * delta_t * k1[9], v_y2 + 0.5 * delta_t * k1[10], v_y3 + 0.5 * delta_t * k1[11])
-    k3 = runge_kutta_4(x1 + 0.5 * delta_t * k2[0], x2 + 0.5 * delta_t * k2[1], x3 + 0.5 * delta_t * k2[2], y1 + 0.5 * delta_t * k2[3], y2 + 0.5 * delta_t * k2[4], y3 + 0.5 * delta_t * k2[5], v_x1 + 0.5 * delta_t * k2[6], v_x2 + 0.5 * delta_t * k2[7], v_x3 + 0.5 * delta_t * k2[8], v_y1 + 0.5 * delta_t * k2[9], v_y2 + 0.5 * delta_t * k2[10], v_y3 + 0.5 * delta_t * k2[11])
-    k4 = runge_kutta_4(x1 + delta_t * k3[0], x2 + delta_t * k3[1], x3 + delta_t * k3[2], y1 + delta_t * k3[3], y2 + delta_t * k3[4], y3 + delta_t * k3[5], v_x1 + delta_t * k3[6], v_x2 + delta_t * k3[7], v_x3 + delta_t * k3[8], v_y1 + delta_t * k3[9], v_y2 + delta_t * k3[10], v_y3 + delta_t * k3[11])
-    
-    x1 += (delta_t / 6.0) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0])
-    x2 += (delta_t / 6.0) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1])
-    x3 += (delta_t / 6.0) * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2])
-    y1 += (delta_t / 6.0) * (k1[3] + 2 * k2[3] + 2 * k3[3] + k4[3])
-    y2 += (delta_t / 6.0) * (k1[4] + 2 * k2[4] + 2 * k3[4] + k4[4])
-    y3 += (delta_t / 6.0) * (k1[5] + 2 * k2[5] + 2 * k3[5] + k4[5])
-    v_x1 += (delta_t / 6.0) * (k1[6] + 2 * k2[6] + 2 * k3[6] + k4[6])
-    v_x2 += (delta_t / 6.0) * (k1[7] + 2 * k2[7] + 2 * k3[7] + k4[7])
-    v_x3 += (delta_t / 6.0) * (k1[8] + 2 * k2[8] + 2 * k3[8] + k4[8])
-    v_y1 += (delta_t / 6.0) * (k1[9] + 2 * k2[9] + 2 * k3[9] + k4[9])
-    v_y2 += (delta_t / 6.0) * (k1[10] + 2 * k2[10] + 2 * k3[10] + k4[10])
-    v_y3 += (delta_t / 6.0) * (k1[11] + 2 * k2[11] + 2 * k3[11] + k4[11])
-    
-    
-# Plot the orbits of the Suns
-plt.figure(figsize=(8, 8))
-plt.plot(x1_values, y1_values, label='Sun 1')
-plt.plot(x2_values, y2_values, label='Sun 2')
-plt.plot(x3_values, y3_values, label='Sun 3')
+    third = calculate_total_force(sun, suns)
+    k3x, k3y = third[0] / sun.mass, third[1] / sun.mass
+    sun.vx = vx_backup + k3x * update_rate
+    sun.vy = vy_backup + k3y * update_rate
+    sun.x = x_backup + sun.vx * update_rate
+    sun.y = y_backup + sun.vy * update_rate
 
-plt.title('Orbits of three Suns')
-plt.xlabel('x (m)')
-plt.ylabel('y (m)')
+    last = calculate_total_force(sun, suns)
+    k4x, k4y = last[0] / sun.mass, last[1] / sun.mass
 
-plt.legend()
+    sun.vx = vx_backup + (k1x + 2 * k2x + 2 * k3x + k4x) * dt / 6
+    sun.vy = vy_backup + (k1y + 2 * k2y + 2 * k3y + k4y) * dt / 6
+
+    # Update position
+    update_position(sun, dt)
+
+    # Append the updated position to the orbit
+    sun.orbit_rk.append((sun.x, sun.y))
+
+# Define a function to calculate the total force acting on a sun from all other suns
+def calculate_total_force(sun, suns):
+    total_force = [0, 0]
+    for other_sun in suns:
+        if sun != other_sun:
+            force_component = gravitational_force(sun, other_sun)
+            total_force[0] += force_component[0]
+            total_force[1] += force_component[1]
+    return total_force
+
+
+def simulate(suns, dt, method):
+    if method == 'euler':
+        for sun in suns:
+            euler_step(sun, dt, suns)
+    elif method == 'runge_kutta':
+        for sun in suns:
+            runge_kutta_step(sun, dt, suns)
+
+        
+
+def animate(frame, suns, ax, method):
+    
+    simulate(suns, dt, method)
+    ax.clear()
+    
+    # Add Cartesian axis lines
+    ax.axhline(0, color='black', linewidth=0.5)
+    ax.axvline(0, color='black', linewidth=0.5)
+    
+    for sun in suns:
+        orbit = sun.orbit_euler if method == 'euler' else sun.orbit_rk
+        ax.scatter(sun.x, sun.y, color=sun.color, s=100, label=f'{sun.color} Sun')
+        updated_points = list(zip(*orbit))
+        ax.plot(updated_points[0], updated_points[1], color=sun.color, linewidth=2)
+
+    # Set legend outside the animation function
+    ax.legend()
+
+# Create instances of Sun with initial coordinates and velocities
+#       Sun( x, y, radius, color, mass, vx, vy)
+sun_1 = Sun( R, 0, 6.96e8, 'red', M_sun , 0, v_R)
+sun_2 = Sun(-R, 0, 6.96e8, 'green', M_sun, 0, -v_R)
+sun_3 = Sun( 0, 0, 6.96e8, 'blue', M_sun, 0, 0)
+suns = [sun_1, sun_2, sun_3]
+
+fig, ax = plt.subplots()
+ani_rk = FuncAnimation(fig, animate, frames=range(100), fargs=(suns, ax, 'runge_kutta'), interval=100)
+ax.set_title("Runge-Kutta Method")
+
 plt.show()
+
+
+# # Configure the animation for Euler's method
+# fig, ax = plt.subplots()
+# ani_euler = FuncAnimation(fig, animate, frames=range(100), fargs=(suns, ax, 'euler'), interval=50)
+# ax.set_title("Euler's Method")
+
+# plt.show()
+
+# # Create a single figure with two subplots
+# fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 5))
+
+# # Animation function for Euler's method
+# def animate_euler(frame, suns, ax):
+#     simulate(suns, dt, 'euler')
+#     ax.clear()
+#     ax.axhline(0, color='black', linewidth=0.5)
+#     ax.axvline(0, color='black', linewidth=0.5)
+    
+#     for sun in suns:
+#         orbit = sun.orbit_euler
+#         ax.scatter(sun.x, sun.y, color=sun.color, s=100, label=f'{sun.color} Sun')
+#         updated_points = list(zip(*orbit))
+#         ax.plot(updated_points[0], updated_points[1], color=sun.color, linewidth=2)
+    
+#     ax.legend()
+
+# # Animation function for Runge-Kutta method
+# def animate_rk(frame, suns, ax):
+#     simulate(suns, dt, 'runge_kutta')
+#     ax.clear()
+#     ax.axhline(0, color='black', linewidth=0.5)
+#     ax.axvline(0, color='black', linewidth=0.5)
+    
+#     for sun in suns:
+#         orbit = sun.orbit_rk
+#         ax.scatter(sun.x, sun.y, color=sun.color, s=100, label=f'{sun.color} Sun')
+#         updated_points = list(zip(*orbit))
+#         ax.plot(updated_points[0], updated_points[1], color=sun.color, linewidth=2)
+    
+#     ax.legend()
+
+# # Create the animations for Euler's method and Runge-Kutta method
+# ani_euler = FuncAnimation(fig, animate_euler, frames=range(100), fargs=(suns, ax1), interval=50)
+# ani_rk = FuncAnimation(fig, animate_rk, frames=range(100), fargs=(suns, ax2), interval=100)
+
+# # Set titles for the subplots
+# ax1.set_title("Euler's Method")
+# ax2.set_title("Runge-Kutta Method")
+
+# # Adjust the layout
+# plt.tight_layout()
+
+# # Show the plot
+# plt.show()
