@@ -4,10 +4,10 @@ import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
 
 # Define the constants used in the 3 body problem
-G = 1  # m^3 kg^(-1) s^(-2)
+G = 6.67430e-11  # m^3 kg^(-1) s^(-2)
 M_sun = 1.989e30  # kg
 R = 1e13  # distance of suns (m)
-dt = 100  # time step (s)
+dt = 1e7  # time step (s)
 #Define a class for the Suns in the 3 body problem, we can just use the sun to create objects laater on
 class Sun:
     def __init__(self, x, y, radius, color, mass, vx=0, vy=0, index = 0):
@@ -27,7 +27,7 @@ class Sun:
 #_________________- Configure the initial positions and velocities of the suns -_______________________
 # Create instances of Sun with initial coordinates and velocities
 # Choose the configuration of the suns by uncommenting the desired configuration
-#       Sun( x, y, radius, color, mass, vx, vy)
+#       Sun( x, y, radius, color, mass, vx, vy,sun_id)
 
 # # Stable Configuration 1 (One Sun is stationary and the other two are moving in a circular orbit)
 # v_1 = math.sqrt(5/4*(G*M_sun/R))  # velocity of suns (m/s)
@@ -36,19 +36,19 @@ class Sun:
 # sun_3 = Sun( 0, 0, 6.96e8, 'blue', M_sun, 0, 0,3)
 # suns = [sun_1, sun_2, sun_3]
 
-# Stable Configuration 2 (All Suns are moving in a circular orbit)
-v_2 = math.sqrt(G*M_sun/(2*R*np.cos(np.pi/6)))  # velocity of suns (m/s)
-sun_1 = Sun(-R * np.sin(np.pi / 3), R * np.cos(np.pi / 3), 6.96e8, 'red', M_sun, -v_2 * np.sin(np.pi / 6), -v_2 * np.cos(np.pi / 6),1)
-sun_2 = Sun(R * np.sin(np.pi / 3), R * np.cos(np.pi / 3), 6.96e8, 'green',M_sun, -v_2 * np.cos(np.pi / 3), v_2 * np.sin(np.pi / 3),2)
-sun_3 = Sun(0, -R, 6.96e8, 'blue',M_sun, v_2 ,0,3)
-suns = [sun_1, sun_2, sun_3]
+# # Stable Configuration 2 (All Suns are moving in a circular orbit)
+# v_2 = math.sqrt(G*M_sun/(2*R*np.cos(np.pi/6)))  # velocity of suns (m/s)
+# sun_1 = Sun(-R * np.sin(np.pi / 3), R * np.cos(np.pi / 3), 6.96e8, 'red', M_sun, -v_2 * np.sin(np.pi / 6), -v_2 * np.cos(np.pi / 6),1)
+# sun_2 = Sun(R * np.sin(np.pi / 3), R * np.cos(np.pi / 3), 6.96e8, 'green',M_sun, -v_2 * np.cos(np.pi / 3), v_2 * np.sin(np.pi / 3),2)
+# sun_3 = Sun(0, -R, 6.96e8, 'blue',M_sun, v_2 ,0,3)
+# suns = [sun_1, sun_2, sun_3]
 
 # Stable Configuration 3 (Suns are moving in a shaple of number 8)
-# v_3 = math.sqrt(G*M_sun/(2*R*np.cos(np.pi/6)))  # velocity of suns (m/s)
-# sun_1 = Sun( R, 0, 6.96e8, 'red', M_sun , 0, v_R,1)
-# sun_2 = Sun(-R, 0, 6.96e8, 'green', M_sun, 0, -v_R,2)
-# sun_3 = Sun( 0, 0, 6.96e8, 'blue', M_sun, 0, 0,3)
-# suns = [sun_1, sun_2, sun_3]
+v_3 = math.sqrt((G*M_sun/R)) # velocity of suns (m/s)
+sun_1 = Sun(-0.540508541325324*R, 0.345263314425768*R, 6.96e8, 'red', M_sun , 1.097122382351121*v_3, -0.233604763600612*v_3,1)
+sun_2 = Sun(-0.540508541325324*R, -0.345263314425768*R, 6.96e8, 'green', M_sun, -1.097122382351121*v_3, -0.233604763600612*v_3,2)
+sun_3 = Sun( 1.081017082650648*R, 0, 6.96e8, 'blue', M_sun, 0, 0.467209527201224*v_3,3)
+suns = [sun_1, sun_2, sun_3]
 
 # Stable Configuration 4 
 # sun_1 = Sun( R, 0, 6.96e8, 'red', M_sun , 0, v_R,1)
@@ -190,6 +190,8 @@ plt.show()
 # # Configure the animation for Runge-Kutta method
 # fig, ax = plt.subplots()
 # ani_rk = FuncAnimation(fig, animate, frames=range(100), fargs=(suns, ax, 'runge_kutta'), interval=100)
+# # set the topic on top of the plot (animation)
+# ax.set_title("Runge-Kutta Method")
 # ax.set_title("Runge-Kutta Method")
 # plt.show()
 
