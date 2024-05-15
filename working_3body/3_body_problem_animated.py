@@ -1,3 +1,4 @@
+import numpy as np
 import math
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
@@ -6,13 +7,11 @@ from matplotlib.animation import FuncAnimation
 G = 1  # m^3 kg^(-1) s^(-2)
 M_sun = 1.989e30  # kg
 R = 1e13  # distance of suns (m)
-v_R = math.sqrt(5/4*(G*M_sun/R))  # velocity of suns (m/s)
-dt = 100   
-
-
+dt = 100  # time step (s)
 #Define a class for the Suns in the 3 body problem, we can just use the sun to create objects laater on
 class Sun:
-    def __init__(self, x, y, radius, color, mass, vx=0, vy=0):
+    def __init__(self, x, y, radius, color, mass, vx=0, vy=0, index = 0):
+        self.index = index
         self.x = x # x position of the Sun (m)
         self.y = y  # y position of the Sun (m)
         self.radius = radius # radius of the Sun (m)
@@ -24,6 +23,40 @@ class Sun:
         # Separate orbits for Euler and Runge-Kutta methods
         self.orbit_euler = [(x, y)]   # Array to store the positions of the Sun for Euler's method
         self.orbit_rk = [(x, y)]  # Array to store the positions of the Sun for Runge-Kutta method
+
+#_________________- Configure the initial positions and velocities of the suns -_______________________
+# Create instances of Sun with initial coordinates and velocities
+# Choose the configuration of the suns by uncommenting the desired configuration
+#       Sun( x, y, radius, color, mass, vx, vy)
+
+# # Stable Configuration 1 (One Sun is stationary and the other two are moving in a circular orbit)
+# v_1 = math.sqrt(5/4*(G*M_sun/R))  # velocity of suns (m/s)
+# sun_1 = Sun( R, 0, 6.96e8, 'red', M_sun , 0, v_1,1)
+# sun_2 = Sun(-R, 0, 6.96e8, 'green', M_sun, 0, -v_1,2)
+# sun_3 = Sun( 0, 0, 6.96e8, 'blue', M_sun, 0, 0,3)
+# suns = [sun_1, sun_2, sun_3]
+
+# Stable Configuration 2 (All Suns are moving in a circular orbit)
+v_2 = math.sqrt(G*M_sun/(2*R*np.cos(np.pi/6)))  # velocity of suns (m/s)
+sun_1 = Sun(-R * np.sin(np.pi / 3), R * np.cos(np.pi / 3), 6.96e8, 'red', M_sun, -v_2 * np.sin(np.pi / 6), -v_2 * np.cos(np.pi / 6),1)
+sun_2 = Sun(R * np.sin(np.pi / 3), R * np.cos(np.pi / 3), 6.96e8, 'green',M_sun, -v_2 * np.cos(np.pi / 3), v_2 * np.sin(np.pi / 3),2)
+sun_3 = Sun(0, -R, 6.96e8, 'blue',M_sun, v_2 ,0,3)
+suns = [sun_1, sun_2, sun_3]
+
+# Stable Configuration 3 (Suns are moving in a shaple of number 8)
+# v_3 = math.sqrt(G*M_sun/(2*R*np.cos(np.pi/6)))  # velocity of suns (m/s)
+# sun_1 = Sun( R, 0, 6.96e8, 'red', M_sun , 0, v_R,1)
+# sun_2 = Sun(-R, 0, 6.96e8, 'green', M_sun, 0, -v_R,2)
+# sun_3 = Sun( 0, 0, 6.96e8, 'blue', M_sun, 0, 0,3)
+# suns = [sun_1, sun_2, sun_3]
+
+# Stable Configuration 4 
+# sun_1 = Sun( R, 0, 6.96e8, 'red', M_sun , 0, v_R,1)
+# sun_2 = Sun(-R, 0, 6.96e8, 'green', M_sun, 0, -v_R,2)
+# sun_3 = Sun( 0, 0, 6.96e8, 'blue', M_sun, 0, 0,3)
+# suns = [sun_1, sun_2, sun_3]
+#______________________________________________________________________________________________________
+
 
 # Define a function to update the position of the sun according to its velocity
 def update_position(sun, dt):
@@ -132,7 +165,6 @@ def simulate(suns, dt, method):
         
 
 def animate(frame, suns, ax, method):
-    
     simulate(suns, dt, method)
     ax.clear()
     
@@ -142,77 +174,22 @@ def animate(frame, suns, ax, method):
     
     for sun in suns:
         orbit = sun.orbit_euler if method == 'euler' else sun.orbit_rk
-        ax.scatter(sun.x, sun.y, color=sun.color, s=100, label=f'{sun.color} Sun')
+        ax.scatter(sun.x, sun.y, color=sun.color, s=100, label=f'Sun {sun.index} ')
         updated_points = list(zip(*orbit))
         ax.plot(updated_points[0], updated_points[1], color=sun.color, linewidth=2)
 
     # Set legend outside the animation function
     ax.legend()
 
-# Create instances of Sun with initial coordinates and velocities
-#       Sun( x, y, radius, color, mass, vx, vy)
-sun_1 = Sun( R, 0, 6.96e8, 'red', M_sun , 0, v_R)
-sun_2 = Sun(-R, 0, 6.96e8, 'green', M_sun, 0, -v_R)
-sun_3 = Sun( 0, 0, 6.96e8, 'blue', M_sun, 0, 0)
-suns = [sun_1, sun_2, sun_3]
-
+# Configure the animation for Euler's method
 fig, ax = plt.subplots()
-ani_rk = FuncAnimation(fig, animate, frames=range(100), fargs=(suns, ax, 'runge_kutta'), interval=100)
-ax.set_title("Runge-Kutta Method")
-
+ani_euler = FuncAnimation(fig, animate, frames=range(100), fargs=(suns, ax, 'euler'), interval=50)
+ax.set_title("Euler's Method")
 plt.show()
 
-
-# # Configure the animation for Euler's method
+# # Configure the animation for Runge-Kutta method
 # fig, ax = plt.subplots()
-# ani_euler = FuncAnimation(fig, animate, frames=range(100), fargs=(suns, ax, 'euler'), interval=50)
-# ax.set_title("Euler's Method")
-
+# ani_rk = FuncAnimation(fig, animate, frames=range(100), fargs=(suns, ax, 'runge_kutta'), interval=100)
+# ax.set_title("Runge-Kutta Method")
 # plt.show()
 
-# # Create a single figure with two subplots
-# fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 5))
-
-# # Animation function for Euler's method
-# def animate_euler(frame, suns, ax):
-#     simulate(suns, dt, 'euler')
-#     ax.clear()
-#     ax.axhline(0, color='black', linewidth=0.5)
-#     ax.axvline(0, color='black', linewidth=0.5)
-    
-#     for sun in suns:
-#         orbit = sun.orbit_euler
-#         ax.scatter(sun.x, sun.y, color=sun.color, s=100, label=f'{sun.color} Sun')
-#         updated_points = list(zip(*orbit))
-#         ax.plot(updated_points[0], updated_points[1], color=sun.color, linewidth=2)
-    
-#     ax.legend()
-
-# # Animation function for Runge-Kutta method
-# def animate_rk(frame, suns, ax):
-#     simulate(suns, dt, 'runge_kutta')
-#     ax.clear()
-#     ax.axhline(0, color='black', linewidth=0.5)
-#     ax.axvline(0, color='black', linewidth=0.5)
-    
-#     for sun in suns:
-#         orbit = sun.orbit_rk
-#         ax.scatter(sun.x, sun.y, color=sun.color, s=100, label=f'{sun.color} Sun')
-#         updated_points = list(zip(*orbit))
-#         ax.plot(updated_points[0], updated_points[1], color=sun.color, linewidth=2)
-    
-#     ax.legend()
-
-# # Create the animations for Euler's method and Runge-Kutta method
-# ani_euler = FuncAnimation(fig, animate_euler, frames=range(100), fargs=(suns, ax1), interval=50)
-# ani_rk = FuncAnimation(fig, animate_rk, frames=range(100), fargs=(suns, ax2), interval=100)
-
-# # Set titles for the subplots
-# ax1.set_title("Euler's Method")
-# ax2.set_title("Runge-Kutta Method")
-
-# # Adjust the layout
-# plt.tight_layout()
-
-# # Show the plot
-# plt.show()
