@@ -1,3 +1,8 @@
+# Title: Planetary Orbits of Mercury, Earth, and Mars using equations of motion (PHYS3142 final project Q2b)
+# Description: This code calculates the orbital period of Mercury, Earth, and Mars using Equations of Motion and also the data from NASA.
+# This code will give more accurate results than the previous code as it uses the exact equations of motion.
+# Author:  Kelvin Chan (ckchancd) SID: 20588400
+
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -82,5 +87,3 @@ plt.show()
 # Mercury's orbital period: 87.93647101844257 days
 # Earth's orbital period: 365.21445801379605 days
 # Mars's orbital period: 687.1529634495406 days
-
-# It is similar to the orbital period in the table
