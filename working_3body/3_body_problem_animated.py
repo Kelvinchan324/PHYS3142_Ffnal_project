@@ -8,7 +8,7 @@ G = 6.67430e-11  # m^3 kg^(-1) s^(-2)
 M_sun = 1.989e30  # kg
 R = 1e13  # distance of suns (m)
 dt = 1e7  # time step (s)
-#Define a class for the Suns in the 3 body problem, we can just use the sun to create objects laater on
+# Define a class for the Suns in the 3 body problem, we can just use the sun to create objects laater on
 class Sun:
     def __init__(self, x, y, radius, color, mass, vx=0, vy=0, index = 0):
         self.index = index
@@ -26,37 +26,83 @@ class Sun:
 
 #_________________- Configure the initial positions and velocities of the suns -_______________________
 # Create instances of Sun with initial coordinates and velocities
-# Choose the configuration of the suns by uncommenting the desired configuration
 #       Sun( x, y, radius, color, mass, vx, vy,sun_id)
+#  Create a switch to choose the configuration of the suns
+def case_1():
+    # Stable Configuration 1 (One Sun is stationary and the other two are moving in a circular orbit)
+    v_1 = math.sqrt(5/4*(G*M_sun/R))  # velocity of suns (m/s)
+    sun_1 = Sun( R, 0, 6.96e8, 'red', M_sun , 0, v_1,1)
+    sun_2 = Sun(-R, 0, 6.96e8, 'green', M_sun, 0, -v_1,2)
+    sun_3 = Sun( 0, 0, 6.96e8, 'blue', M_sun, 0, 0,3)
+    suns = [sun_1, sun_2, sun_3]
+    return suns
 
-# # Stable Configuration 1 (One Sun is stationary and the other two are moving in a circular orbit)
-# v_1 = math.sqrt(5/4*(G*M_sun/R))  # velocity of suns (m/s)
-# sun_1 = Sun( R, 0, 6.96e8, 'red', M_sun , 0, v_1,1)
-# sun_2 = Sun(-R, 0, 6.96e8, 'green', M_sun, 0, -v_1,2)
-# sun_3 = Sun( 0, 0, 6.96e8, 'blue', M_sun, 0, 0,3)
-# suns = [sun_1, sun_2, sun_3]
+def case_2():
+    # Stable Configuration 2 (All Suns are moving in a circular orbit)
+    v_2 = math.sqrt(G*M_sun/(2*R*np.cos(np.pi/6)))  # velocity of suns (m/s)
+    sun_1 = Sun(-R * np.sin(np.pi / 3), R * np.cos(np.pi / 3), 6.96e8, 'red', M_sun, -v_2 * np.sin(np.pi / 6), -v_2 * np.cos(np.pi / 6),1)
+    sun_2 = Sun(R * np.sin(np.pi / 3), R * np.cos(np.pi / 3), 6.96e8, 'green',M_sun, -v_2 * np.cos(np.pi / 3), v_2 * np.sin(np.pi / 3),2)
+    sun_3 = Sun(0, -R, 6.96e8, 'blue',M_sun, v_2 ,0,3)
+    suns = [sun_1, sun_2, sun_3]
+    return suns
 
-# # Stable Configuration 2 (All Suns are moving in a circular orbit)
-# v_2 = math.sqrt(G*M_sun/(2*R*np.cos(np.pi/6)))  # velocity of suns (m/s)
-# sun_1 = Sun(-R * np.sin(np.pi / 3), R * np.cos(np.pi / 3), 6.96e8, 'red', M_sun, -v_2 * np.sin(np.pi / 6), -v_2 * np.cos(np.pi / 6),1)
-# sun_2 = Sun(R * np.sin(np.pi / 3), R * np.cos(np.pi / 3), 6.96e8, 'green',M_sun, -v_2 * np.cos(np.pi / 3), v_2 * np.sin(np.pi / 3),2)
-# sun_3 = Sun(0, -R, 6.96e8, 'blue',M_sun, v_2 ,0,3)
-# suns = [sun_1, sun_2, sun_3]
+def case_3():
+    # Stable Configuration 3 (Suns are moving in a shaple of number 8)
+    v_3 = math.sqrt((G*M_sun/R)) # velocity of suns (m/s)
+    sun_1 = Sun(-0.540508541325324*R, 0.345263314425768*R, 6.96e8, 'red', M_sun , 1.097122382351121*v_3, -0.233604763600612*v_3,1)
+    sun_2 = Sun(-0.540508541325324*R, -0.345263314425768*R, 6.96e8, 'green', M_sun, -1.097122382351121*v_3, -0.233604763600612*v_3,2)
+    sun_3 = Sun( 1.081017082650648*R, 0, 6.96e8, 'blue', M_sun, 0, 0.467209527201224*v_3,3)
+    suns = [sun_1, sun_2, sun_3]
+    #Reference: https://link.springer.com/article/10.1134/S1560354721030023
+    return suns
 
-# Stable Configuration 3 (Suns are moving in a shaple of number 8)
-v_3 = math.sqrt((G*M_sun/R)) # velocity of suns (m/s)
-sun_1 = Sun(-0.540508541325324*R, 0.345263314425768*R, 6.96e8, 'red', M_sun , 1.097122382351121*v_3, -0.233604763600612*v_3,1)
-sun_2 = Sun(-0.540508541325324*R, -0.345263314425768*R, 6.96e8, 'green', M_sun, -1.097122382351121*v_3, -0.233604763600612*v_3,2)
-sun_3 = Sun( 1.081017082650648*R, 0, 6.96e8, 'blue', M_sun, 0, 0.467209527201224*v_3,3)
-suns = [sun_1, sun_2, sun_3]
+def case_4():
+    # Stable Configuration 4 (Broucke A2)
+    v_4 = math.sqrt((G*M_sun/R)) # velocity of suns (m/s)
+    sun_1 = Sun(0.336130095*R, 0, 6.96e8, 'red', M_sun , 0, 1.532431537 * v_4,1)
+    sun_2 = Sun(0.769989380*R, 0, 6.96e8, 'green', M_sun, 0, -0.6287350978 * v_4,2)
+    sun_3 = Sun(-1.1061194753*R , 0, 6.96e8, 'blue', M_sun, 0, -0.9036964391 * v_4,3)
+    suns = [sun_1, sun_2, sun_3]
+    # Reference: https://observablehq.com/@rreusser/periodic-planar-three-body-orbits
+    return suns
 
-# Stable Configuration 4 
-# sun_1 = Sun( R, 0, 6.96e8, 'red', M_sun , 0, v_R,1)
-# sun_2 = Sun(-R, 0, 6.96e8, 'green', M_sun, 0, -v_R,2)
-# sun_3 = Sun( 0, 0, 6.96e8, 'blue', M_sun, 0, 0,3)
-# suns = [sun_1, sun_2, sun_3]
+def case_5():
+    # Stable Configuration 5 (Broucke A12)
+    v_5 = math.sqrt((G*M_sun/R)) # velocity of suns (m/s)
+    sun_1 = Sun(-0.337076702*R, 0, 6.96e8, 'red', M_sun , 0, 0.9174260238 * v_5,1)
+    sun_2 = Sun(2.1164029743*R, 0, 6.96e8, 'green', M_sun, 0, -0.0922665014 * v_5,2)
+    sun_3 = Sun(-1.7793262723*R , 0, 6.96e8, 'blue', M_sun, 0, -0.8251595224 * v_5,3)
+    suns = [sun_1, sun_2, sun_3]
+    # Reference: https://observablehq.com/@rreusser/periodic-planar-three-body-orbits
+    return suns
+
+def case_6():
+    # Stable Configuration 6 (Broucke A15)
+    v_6 = math.sqrt((G*M_sun/R)) # velocity of suns (m/s)
+    sun_1 = Sun(-1.1889693067*R, 0, 6.96e8, 'red', M_sun , 0 * v_6, 0.8042120498 * v_6,1)
+    sun_2 = Sun( 3.8201881837*R, 0, 6.96e8, 'green', M_sun, 0 * v_6, 0.0212794833 * v_6,2)
+    sun_3 = Sun(-2.631218877*R, 0, 6.96e8, 'blue', M_sun, 0 * v_6, -0.8254915331 * v_6,3)
+    suns = [sun_1, sun_2, sun_3]
+    # Reference: https://observablehq.com/@rreusser/periodic-planar-three-body-orbits
+    return suns
 #______________________________________________________________________________________________________
+# Choose the configuration of the suns by uncommenting the desired configuration
+switch = {
+    1: case_1,
+    2: case_2,
+    3: case_3,
+    4: case_4,
+    5: case_5,
+    6: case_6
+}
 
+# User input to choose the configuration of the suns
+user_input = int (input ("Enter the case configuration of the suns: "))
+selected_case = switch.get(user_input, lambda: "Invalid case configuration")
+suns = selected_case()
+# User input to choose the method of the simulation (0 for Euler's method, 1 for Runge-Kutta method)
+user_input = int (input ("Enter the method of the simulation (0 for Euler's method, 1 for Runge-Kutta method): "))
+method = 'euler' if user_input == 0 else 'runge_kutta'
 
 # Define a function to update the position of the sun according to its velocity
 def update_position(sun, dt):
@@ -181,17 +227,18 @@ def animate(frame, suns, ax, method):
     # Set legend outside the animation function
     ax.legend()
 
-# Configure the animation for Euler's method
-fig, ax = plt.subplots()
-ani_euler = FuncAnimation(fig, animate, frames=range(100), fargs=(suns, ax, 'euler'), interval=50)
-ax.set_title("Euler's Method")
+# Configure the animation
+# plot the animation according to the method chosen by the user (if 0 then Euler's method, if 1 then Runge-Kutta method)
+if method == 'euler':
+    fig, ax = plt.subplots()
+    ani_euler = FuncAnimation(fig, animate, frames=range(100), fargs=(suns, ax, 'euler'), interval=50)
+    ax.set_title("Euler's Method")
+elif method == 'runge_kutta':
+    fig, ax = plt.subplots()
+    ani_rk = FuncAnimation(fig, animate, frames=range(100), fargs=(suns, ax, 'runge_kutta'), interval=100)
+    ax.set_title("Runge-Kutta Method")
+else:
+    raise ValueError("Invalid method selected")
+
+# Show the animation
 plt.show()
-
-# # Configure the animation for Runge-Kutta method
-# fig, ax = plt.subplots()
-# ani_rk = FuncAnimation(fig, animate, frames=range(100), fargs=(suns, ax, 'runge_kutta'), interval=100)
-# # set the topic on top of the plot (animation)
-# ax.set_title("Runge-Kutta Method")
-# ax.set_title("Runge-Kutta Method")
-# plt.show()
-
