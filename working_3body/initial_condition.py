@@ -1,3 +1,8 @@
+# Title: 3 Body Problem initial conditions for Figure 8 orbit (PHYS3142 final project Q2b)
+# Description: This code calculates the initial conditions for a stable figure 8 orbit of the 3 body problem using RK45 method.
+# This code is failed because the range and step size of the search is too small and the initial guess is not close enough to the stable figure 8 orbit.
+# Author:  Kelvin Chan (ckchancd) SID: 20588400
+
 import numpy as np
 from scipy.integrate import solve_ivp
 

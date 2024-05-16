@@ -1,3 +1,7 @@
+# Title: 3 Body Problem Simulation and Animation with Euler and Runge-Kutta Methods (PHYS3142 final project Q2b)
+# Description: This code simulates the 3 body problem and animates the orbits of the suns using Euler's and Runge-Kutta methods.
+# Author:  Kelvin Chan (ckchancd) SID: 20588400
+
 import numpy as np
 import math
 import matplotlib.pyplot as plt
@@ -152,8 +156,6 @@ def runge_kutta_step(sun, dt, suns):
 
     # Calculate forces at the initial position
     initial_force = calculate_total_force(sun, suns)
-
-
     update_rate = dt/300
     # Update velocity using Runge-Kutta method
     k1x, k1y = initial_force[0] / sun.mass, initial_force[1] / sun.mass
@@ -192,6 +194,7 @@ def runge_kutta_step(sun, dt, suns):
 # Define a function to calculate the total force acting on a sun from all other suns
 def calculate_total_force(sun, suns):
     total_force = [0, 0]
+    # Calculate the total force acting on the sun
     for other_sun in suns:
         if sun != other_sun:
             force_component = gravitational_force(sun, other_sun)
@@ -199,16 +202,15 @@ def calculate_total_force(sun, suns):
             total_force[1] += force_component[1]
     return total_force
 
-
+# Define a function to simulate the movement of the suns
 def simulate(suns, dt, method):
-    if method == 'euler':
-        for sun in suns:
-            euler_step(sun, dt, suns)
-    elif method == 'runge_kutta':
-        for sun in suns:
-            runge_kutta_step(sun, dt, suns)
-
-        
+        # Update the position of the suns according to the method chosen by the user
+        if method == 'euler':
+            for sun in suns:
+                euler_step(sun, dt, suns)
+        elif method == 'runge_kutta':
+            for sun in suns:
+                runge_kutta_step(sun, dt, suns)
 
 def animate(frame, suns, ax, method):
     simulate(suns, dt, method)
@@ -231,8 +233,9 @@ def animate(frame, suns, ax, method):
 # plot the animation according to the method chosen by the user (if 0 then Euler's method, if 1 then Runge-Kutta method)
 if method == 'euler':
     fig, ax = plt.subplots()
-    ani_euler = FuncAnimation(fig, animate, frames=range(100), fargs=(suns, ax, 'euler'), interval=50)
+    ani_euler = FuncAnimation(fig, animate, frames=range(4800), fargs=(suns, ax, 'euler'), interval=50)
     ax.set_title("Euler's Method")
+    
 elif method == 'runge_kutta':
     fig, ax = plt.subplots()
     ani_rk = FuncAnimation(fig, animate, frames=range(100), fargs=(suns, ax, 'runge_kutta'), interval=100)
@@ -240,5 +243,19 @@ elif method == 'runge_kutta':
 else:
     raise ValueError("Invalid method selected")
 
+# Save the animation as a GIF
+# Duration = frames (1/fps) = 2400/20 = 120 seconds
+
+# Names of each orbit: 
+# Case1_Euler_Euler.gif,
+# Case2_Circular_Euler.gif,
+# Case3_Figure8_Euler.gif,
+# Case4_Broucke_A2_Euler.gif,
+# Case5_Broucke_A12_Euler.gif,
+# Case6_Broucke_A15_Euler.gif,
+
+# ani_euler.save('Case6_Broucke_A15_Euler.gif', writer='Pillow', fps=20, dpi=200)
+
 # Show the animation
 plt.show()
+
