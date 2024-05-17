@@ -129,7 +129,7 @@ def animate(n):
     for i in range(100):  # Assuming 100 Greeks
         hildas_plots[i].set_data(asteroids[i+200,0,n], asteroids[i+200,1,n])
         
-    return  traces + planet + trojans_plots + greeks_plots + hildas_plots + sun 
+    return sun + traces + planet + trojans_plots + greeks_plots + hildas_plots
 ani = animation.FuncAnimation(fig, animate, range(1,N,100), interval=100, blit=True)
 plt.show()
 ani.save(name)
