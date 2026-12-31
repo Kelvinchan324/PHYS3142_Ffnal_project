@@ -1,4 +1,17 @@
-# PHYS 3142 — Computational Methods in Physics (Final Project)
+<div align="center">
+
+# PHYS 3142 — Computational Methods in Physics
+
+*Gravitational N-body orbital mechanics in Python: RK4 planetary orbits, 6 periodic planar three-body choreographies, and 3D Jupiter Lagrange-point asteroid camps.*
+
+[![COURSE](https://img.shields.io/badge/HKUST-PHYS%203142%20FINAL%20PROJECT-0EA5E9?style=for-the-badge)](#project-overview)
+[![INTEGRATORS](https://img.shields.io/badge/NUMERICS-RK4%20%C2%B7%20VERLET%20%C2%B7%20KEPLER-7C3AED?style=for-the-badge&logo=python&logoColor=white)](#project-overview)
+[![HIGHLIGHTS](https://img.shields.io/badge/ANIMATIONS-9%20ORBIT%20GIFS-10B981?style=for-the-badge)](#highlights)
+[![LICENSE](https://img.shields.io/badge/LICENSE-MIT-3B82F6?style=for-the-badge)](LICENSE)
+
+</div>
+
+---
 
 **Author:** Kelvin Chan Chi Kit ([Website](https://kelvinchanchikit.com/) · [GitHub](https://github.com/Kelvinchan324))  
 **Course:** PHYS 3142 — Computational Methods in Physics, Department of Physics, HKUST
